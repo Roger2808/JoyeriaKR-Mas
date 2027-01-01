@@ -45,20 +45,23 @@ export function FinanceBoard() {
 
   return (
     <>
-      <PageTitle title="Finanzas">
-        <select aria-label="Periodo" value={days} onChange={(e) => setDays(Number(e.target.value))} className="field w-auto">
+      <PageTitle title="Finanzas" wide>
+        <select aria-label="Periodo" value={days} onChange={(e) => setDays(Number(e.target.value))} className="field min-w-0 sm:w-auto">
           {periods.map((period) => (
             <option key={period.days} value={period.days}>
               {period.label}
             </option>
           ))}
         </select>
-        <button type="button" className="btn-gold" onClick={() => setAdding(true)}>
-          <Plus className="size-4" aria-hidden /> Registrar movimiento
+        <button type="button" aria-label="Registrar movimiento" className="btn-gold" onClick={() => setAdding(true)}>
+          <Plus className="size-4" aria-hidden />
+          <span>
+            Registrar<span className="max-sm:hidden"> movimiento</span>
+          </span>
         </button>
       </PageTitle>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_1fr]">
         <section className="panel p-5">
           <h2 className="font-semibold">Resultado del periodo</h2>
           <dl className="mt-3 text-sm">
@@ -140,8 +143,8 @@ function EntryForm({ onDone }: { onDone: () => void }) {
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">Tipo</span>
         <select className="field" value={kind} onChange={(e) => setKind(e.target.value as FinanceEntryKind)}>
-          <option value="expense">Gasto: publicidad, empaques, envíos</option>
-          <option value="investment">Inversión: mercadería, mobiliario</option>
+          <option value="expense">Gasto (publicidad, envíos)</option>
+          <option value="investment">Inversión (mercadería)</option>
         </select>
       </label>
       <label className="block">

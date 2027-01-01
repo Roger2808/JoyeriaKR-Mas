@@ -1,8 +1,6 @@
 import { DomainError } from "@/shared/domain/domain-error";
 import type { Money } from "@/shared/domain/money";
 
-export type Finish = "gold" | "silver";
-
 /** What the website shows once the last unit is sold. */
 export type DepletedDisplay = "sold" | "out_of_stock" | "hidden";
 
@@ -10,12 +8,11 @@ export type StorefrontStatus = "available" | "last_unit" | DepletedDisplay;
 
 export interface Product {
   id: string;
+  /** SKU. Typed by the store or read from a barcode or QR label. */
   code: string;
   slug: string;
   name: string;
-  description: string;
   categoryId: string;
-  finish: Finish;
   price: Money;
   cost: Money;
   stock: number;
@@ -32,7 +29,7 @@ export function createProduct(input: Product): Product {
   if (!Number.isInteger(input.price) || input.price <= 0) throw new DomainError("INVALID_PRICE");
   if (!Number.isInteger(input.cost) || input.cost < 0) throw new DomainError("INVALID_COST");
   if (!Number.isInteger(input.stock) || input.stock < 0) throw new DomainError("INVALID_STOCK");
-  return { ...input, name, description: input.description.trim() };
+  return { ...input, name };
 }
 
 export function storefrontStatus(product: Product): StorefrontStatus {

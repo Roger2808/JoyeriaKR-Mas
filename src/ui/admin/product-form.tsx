@@ -4,9 +4,9 @@ import { ImagePlus, X } from "lucide-react";
 import { useState } from "react";
 import { getClient } from "@/composition/client";
 import type { Category } from "@/modules/catalog/domain/category";
-import { profitMargin, unitProfit, type DepletedDisplay, type Finish, type Product } from "@/modules/catalog/domain/product";
+import { profitMargin, unitProfit, type DepletedDisplay, type Product } from "@/modules/catalog/domain/product";
 import { formatMoney, fromQuetzales, toQuetzales } from "@/shared/domain/money";
-import { depletedLabels, finishLabels } from "@/ui/shared/labels";
+import { depletedLabels } from "@/ui/shared/labels";
 import { ProductImage } from "@/ui/shared/product-image";
 import { ErrorText } from "./error-text";
 import { readPhoto } from "./read-photo";
@@ -24,9 +24,8 @@ export function ProductForm({
   onDone: () => void;
 }) {
   const [name, setName] = useState(product?.name ?? "");
-  const [description, setDescription] = useState(product?.description ?? "");
+  const [code, setCode] = useState(product?.code ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? "");
-  const [finish, setFinish] = useState<Finish>(product?.finish ?? "gold");
   const [price, setPrice] = useState(product ? String(toQuetzales(product.price)) : "");
   const [cost, setCost] = useState(product ? String(toQuetzales(product.cost)) : "");
   const [stock, setStock] = useState(String(product?.stock ?? 1));
@@ -45,9 +44,8 @@ export function ProductForm({
       catalog.saveProduct({
         id: product?.id,
         name,
-        description,
+        code,
         categoryId,
-        finish,
         ...amounts,
         stock: Number(stock),
         images,
@@ -85,9 +83,11 @@ export function ProductForm({
                 type="button"
                 aria-label={`Quitar foto ${index + 1}`}
                 onClick={() => setImages(images.filter((_, i) => i !== index))}
-                className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black text-white"
+                className="absolute right-0 top-0 grid size-11 place-items-center"
               >
-                <X className="size-4" aria-hidden />
+                <span className="grid size-7 place-items-center rounded-full bg-black text-white">
+                  <X className="size-4" aria-hidden />
+                </span>
               </button>
             </div>
           ))}
@@ -112,7 +112,7 @@ export function ProductForm({
       <Field label="Nombre">
         <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <Field label="Categoría">
           <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             {categories.map((category) => (
@@ -122,15 +122,12 @@ export function ProductForm({
             ))}
           </select>
         </Field>
-        <Field label="Acabado">
-          <select className="field" value={finish} onChange={(e) => setFinish(e.target.value as Finish)}>
-            <option value="gold">{finishLabels.gold}</option>
-            <option value="silver">{finishLabels.silver}</option>
-          </select>
+        <Field label="SKU o código">
+          <input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Automático" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
         </Field>
       </div>
       <div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
           <Field label="Precio (Q)">
             <input className="field" type="number" inputMode="decimal" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
@@ -148,9 +145,6 @@ export function ProductForm({
           </p>
         )}
       </div>
-      <Field label="Descripción">
-        <textarea className="field" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </Field>
       <div className="space-y-4 border-t border-line pt-5">
         <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
           <input type="checkbox" className="size-5 accent-[#a87510]" checked={webVisible} onChange={(e) => setWebVisible(e.target.checked)} />
@@ -173,7 +167,7 @@ export function ProductForm({
         </button>
         {product &&
           (confirmingRemoval ? (
-            <div className="flex items-center gap-1 text-sm">
+            <div className="flex flex-wrap items-center gap-1 text-sm">
               ¿Eliminarlo del todo?
               <button type="button" className="btn text-danger" onClick={remove}>
                 Eliminar

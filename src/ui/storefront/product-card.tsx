@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { storefrontStatus, type Product } from "@/modules/catalog/domain/product";
 import { formatMoney } from "@/shared/domain/money";
-import { finishLabels } from "@/ui/shared/labels";
 import { ProductImage } from "@/ui/shared/product-image";
 import { routes } from "@/ui/shared/site";
 import { StatusBadge } from "@/ui/shared/status-badge";
@@ -30,10 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
       </Link>
-      <div className="mb-3 mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1">
-        <p className="text-lg font-semibold tabular-nums">{formatMoney(product.price)}</p>
-        <p className="text-sm text-muted">{finishLabels[product.finish]}</p>
-      </div>
+      <p className="mb-3 mt-auto pt-1 text-lg font-semibold tabular-nums">{formatMoney(product.price)}</p>
       <OrderButton product={product} compact />
     </article>
   );

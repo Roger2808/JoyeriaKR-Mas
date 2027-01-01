@@ -74,6 +74,15 @@ describe("catalog", () => {
     await expect(app.catalog.saveCategory({ name: "anillos" })).rejects.toThrow("CATEGORY_DUPLICATED");
   });
 
+  it("accepts a scanned code, keeps it unique and fills in an empty one", async () => {
+    const { id: _, ...draft } = await find("moon-pendant");
+    const scanned = await app.catalog.saveProduct({ ...draft, code: " 7501234567890 " });
+    expect(scanned.code).toBe("7501234567890");
+    await expect(app.catalog.saveProduct({ ...draft, code: "kr-002" })).rejects.toThrow("CODE_DUPLICATED");
+    expect((await app.catalog.saveProduct({ ...draft, code: "" })).code).toBe("KR-017");
+    expect((await app.catalog.saveProduct({ ...scanned, name: "Otro" })).code).toBe("7501234567890");
+  });
+
   it("keeps the slug when a product is renamed", async () => {
     const product = await find("moon-pendant");
     const saved = await app.catalog.saveProduct({ ...product, name: "Otro nombre" });

@@ -11,13 +11,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await serverContainer.catalog.findOnStorefront(slug);
   if (!product) return { title: "Producto" };
+  const description = `Código ${product.code}. Pídela por WhatsApp.`;
   const title = `${product.name}, ${formatMoney(product.price)}`;
   return {
     title: product.name,
-    description: product.description,
+    description,
     openGraph: {
       title,
-      description: product.description,
+      description,
       url: routes.product(product.slug),
       siteName: "KR Joyería y más",
       locale: "es_GT",
@@ -32,5 +33,15 @@ export default async function ProductPage({ params }: Props) {
   // Products created in the demo panel only exist in the browser, so a missing
   // product is resolved on the client instead of returning a 404 here.
   const product = await serverContainer.catalog.findOnStorefront(slug);
-  return <ProductDetail key={slug} slug={slug} initialProduct={product} initialRelated={[]} />;
+  const categories = await serverContainer.catalog.listCategories();
+  const categoryName = categories.find((category) => category.id === product?.categoryId)?.name ?? "";
+  return (
+    <ProductDetail
+      key={slug}
+      slug={slug}
+      initialProduct={product}
+      initialCategoryName={categoryName}
+      initialRelated={[]}
+    />
+  );
 }

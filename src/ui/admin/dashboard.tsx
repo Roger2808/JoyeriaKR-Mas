@@ -46,7 +46,7 @@ export function Dashboard() {
       <div className="mt-6">
         <ResultsChart results={data.months} />
       </div>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className="panel">
           <h2 className="border-b border-line px-4 py-3 font-semibold sm:px-5">Por reponer</h2>
           <ul className="divide-y divide-line">

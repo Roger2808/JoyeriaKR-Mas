@@ -1,10 +1,8 @@
-import type { DepletedDisplay, Finish, StorefrontStatus } from "@/modules/catalog/domain/product";
+import type { DepletedDisplay, StorefrontStatus } from "@/modules/catalog/domain/product";
 import type { PaymentMethod } from "@/modules/sales/domain/sale";
 import { DomainError, type DomainErrorCode } from "@/shared/domain/domain-error";
 
 // Every label the domain needs on screen, in the store's language.
-
-export const finishLabels: Record<Finish, string> = { gold: "Dorado", silver: "Plateado" };
 
 export const statusLabels: Record<StorefrontStatus, string> = {
   available: "Disponible",
@@ -28,6 +26,7 @@ export const paymentLabels: Record<PaymentMethod, string> = {
 
 const errorLabels: Record<DomainErrorCode, string> = {
   NAME_REQUIRED: "Escribe un nombre.",
+  CODE_DUPLICATED: "Otro producto ya usa ese código.",
   INVALID_PRICE: "El precio debe ser mayor que cero.",
   INVALID_COST: "Revisa el costo: no puede ser negativo.",
   INVALID_STOCK: "La cantidad debe ser un número entero, cero o más.",

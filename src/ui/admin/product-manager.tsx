@@ -33,11 +33,11 @@ export function ProductManager() {
 
   return (
     <>
-      <PageTitle title="Productos">
+      <PageTitle title="Productos" wide>
         <Link href={routes.categories} className="btn-quiet lg:hidden">
           Categorías
         </Link>
-        <button type="button" className="btn-gold" onClick={() => setEditing("new")}>
+        <button type="button" className="btn-gold whitespace-nowrap" onClick={() => setEditing("new")}>
           <Plus className="size-4" aria-hidden /> Agregar producto
         </button>
       </PageTitle>
@@ -79,13 +79,13 @@ export function ProductManager() {
                 <td className="py-3 pl-4">
                   <div className="flex items-center gap-3">
                     <ProductImage src={product.images[0]} alt="" className="size-12 shrink-0 rounded-md" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{product.name}</p>
                       <p className="text-muted max-sm:hidden">
                         {product.code}, {categoryName.get(product.categoryId)}
                       </p>
                       <p className="mt-0.5 text-muted sm:hidden">
-                        {formatMoney(product.price)}, {pieces(product.stock)}
+                        {product.code}, {formatMoney(product.price)}, {pieces(product.stock)}
                       </p>
                       <div className="mt-1.5 sm:hidden">
                         <StatusBadge status={storefrontStatus(product)} />

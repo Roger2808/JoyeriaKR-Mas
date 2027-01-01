@@ -9,7 +9,8 @@ import {
 } from "../domain/product";
 import type { CategoryRepository, ProductRepository } from "../domain/repositories";
 
-export type ProductDraft = Omit<Product, "id" | "slug" | "code"> & { id?: string };
+/** An empty code asks for the next automatic one. */
+export type ProductDraft = Omit<Product, "id" | "slug"> & { id?: string };
 
 export class CatalogService {
   constructor(
@@ -33,12 +34,17 @@ export class CatalogService {
     const all = await this.products.findAll();
     const existing = draft.id ? all.find((product) => product.id === draft.id) : undefined;
     if (draft.id && !existing) throw new DomainError("PRODUCT_NOT_FOUND");
+    const code = draft.code.trim() || existing?.code || nextCode(all);
+    const key = code.toUpperCase();
+    if (all.some((other) => other.id !== existing?.id && other.code.toUpperCase() === key)) {
+      throw new DomainError("CODE_DUPLICATED");
+    }
     const product = createProduct({
       ...draft,
       id: existing?.id ?? crypto.randomUUID(),
       // The slug never changes, so links already shared on WhatsApp keep working.
       slug: existing?.slug ?? uniqueSlug(draft.name, all.map((product) => product.slug)),
-      code: existing?.code ?? nextCode(all),
+      code,
     });
     await this.products.saveMany([product]);
     return product;
@@ -85,6 +91,7 @@ export class CatalogService {
 }
 
 function nextCode(products: Product[]): string {
-  const highest = Math.max(0, ...products.map((p) => Number(p.code.replace(/\D/g, "")) || 0));
+  // Scanned barcodes are ignored: only our own KR-000 codes count.
+  const highest = Math.max(0, ...products.map((p) => Number(/^KR-(\d+)$/i.exec(p.code)?.[1] ?? 0)));
   return `KR-${String(highest + 1).padStart(3, "0")}`;
 }

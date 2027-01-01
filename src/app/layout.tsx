@@ -18,7 +18,12 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "light dark" };
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "light dark",
+  // Needed for env(safe-area-inset-*) to report the iPhone notch and home bar.
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

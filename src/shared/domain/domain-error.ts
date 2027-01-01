@@ -1,5 +1,6 @@
 export type DomainErrorCode =
   | "NAME_REQUIRED"
+  | "CODE_DUPLICATED"
   | "INVALID_PRICE"
   | "INVALID_COST"
   | "INVALID_STOCK"

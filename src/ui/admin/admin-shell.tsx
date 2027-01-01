@@ -37,6 +37,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   const resetDemo = () => {
+    if (!window.confirm("¿Restablecer los datos? Se borran los cambios de este navegador.")) return;
     getClient().store.reset();
     window.location.reload();
   };
@@ -78,10 +79,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+      <main className="min-w-0 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
         <div className="mx-auto max-w-6xl">{isClient ? children : null}</div>
+        <div className="mt-10 border-t border-line pt-4 text-center text-xs leading-relaxed text-muted lg:hidden">
+          <p>Demostración. Los cambios se guardan solo en este navegador.</p>
+          <button type="button" onClick={resetDemo} className="min-h-11 px-3 underline underline-offset-4">
+            Restablecer datos
+          </button>
+        </div>
       </main>
-      <nav aria-label="Panel" className="on-black fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 bg-black pb-[env(safe-area-inset-bottom)] text-white lg:hidden">
+      <nav aria-label="Panel" className="on-black fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 bg-black pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-white lg:hidden">
         {items
           .filter((item) => !item.desktopOnly)
           .map(({ href, path, label, short, icon: Icon }) => (
@@ -89,7 +96,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={pathname === href || pathname === path ? "page" : undefined}
-              className="flex h-16 flex-col items-center justify-center gap-1 text-xs text-white/75 aria-[current=page]:font-semibold aria-[current=page]:text-gold"
+              className="flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] text-white/75 min-[360px]:text-xs aria-[current=page]:font-semibold aria-[current=page]:text-gold"
             >
               <Icon className="size-5" aria-hidden /> {short ?? label}
             </Link>
@@ -99,11 +106,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
+/** `wide` gives the actions their own full-width row on phones. */
+export function PageTitle({ title, wide = false, children }: { title: string; wide?: boolean; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {children && <div className={`flex gap-2 ${wide ? "max-sm:w-full max-sm:*:flex-1" : ""}`}>{children}</div>}
     </div>
   );
 }

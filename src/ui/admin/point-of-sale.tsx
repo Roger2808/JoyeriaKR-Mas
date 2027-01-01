@@ -25,6 +25,7 @@ export function PointOfSale() {
   const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [received, setReceived] = useState("");
   const [completed, setCompleted] = useState<{ sale: Sale; depletedIds: string[] } | null>(null);
+  const [ticketOpen, setTicketOpen] = useState(false);
   const { error, run } = useAction();
 
   const term = normalizeText(search.trim());
@@ -53,13 +54,82 @@ export function PointOfSale() {
       setCompleted({ sale: result.sale, depletedIds: result.depletedProductIds });
       setQuantities({});
       setReceived("");
+      setTicketOpen(false);
     });
+
+  // Shown beside the products on desktop and inside a bottom sheet on phones.
+  // Each copy needs its own radio group name.
+  const renderTicket = (radioName: string) => (
+    <>
+      {ticket.length === 0 ? (
+        <p className="py-8 text-sm text-muted">Toca un producto para agregarlo.</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-line">
+          {ticket.map(({ product, quantity }) => (
+            <li key={product.id} className="py-3">
+              <div className="flex justify-between gap-3 text-sm">
+                <span>{product.name}</span>
+                <span className="font-semibold tabular-nums">{formatMoney(product.price * quantity)}</span>
+              </div>
+              <div className="-ml-3 mt-1 flex items-center">
+                <button type="button" className="btn-icon" aria-label={`Quitar una pieza de ${product.name}`} onClick={() => change(product, -1)}>
+                  <Minus className="size-4" aria-hidden />
+                </button>
+                <span className="w-6 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+                <button type="button" className="btn-icon disabled:opacity-35" disabled={quantity >= product.stock} aria-label={`Agregar una pieza de ${product.name}`} onClick={() => change(product, 1)}>
+                  <Plus className="size-4" aria-hidden />
+                </button>
+                <button type="button" className="btn-icon ml-auto text-muted" aria-label={`Eliminar ${product.name} de la venta`} onClick={() => change(product, -quantity)}>
+                  <Trash2 className="size-4" aria-hidden />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <fieldset className="mt-2 border-t border-line pt-4">
+        <legend className="sr-only">Forma de pago</legend>
+        <div className="grid grid-cols-3 gap-1 rounded-md bg-surface p-1">
+          {paymentMethods.map((method) => (
+            <label key={method} className="flex min-h-11 items-center justify-center rounded text-xs has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
+              <input type="radio" name={radioName} className="sr-only" checked={payment === method} onChange={() => setPayment(method)} />
+              {paymentLabels[method]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {payment === "cash" && ticket.length > 0 && (
+        <div className="mt-4 grid grid-cols-2 items-end gap-3 text-sm">
+          <label>
+            <span className="mb-1 block text-muted">Recibido (Q)</span>
+            <input type="number" inputMode="decimal" min="0" step="0.01" value={received} onChange={(e) => setReceived(e.target.value)} className="field" />
+          </label>
+          <p className="pb-2 text-right">
+            <span className="block text-muted">{received && receivedMoney < total ? "Falta" : "Cambio"}</span>
+            <span className="text-lg font-semibold tabular-nums">
+              {received ? formatMoney(Math.abs(receivedMoney - total)) : "Q0"}
+            </span>
+          </p>
+        </div>
+      )}
+      <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
+        <span>Total</span>
+        <span className="text-2xl font-semibold tabular-nums">{formatMoney(total)}</span>
+      </div>
+      <div className="mt-4 space-y-3">
+        <ErrorText>{error}</ErrorText>
+        <button type="button" className="btn-gold w-full" disabled={ticket.length === 0} onClick={charge}>
+          Cobrar {total > 0 && formatMoney(total)}
+        </button>
+      </div>
+    </>
+  );
 
   return (
     <>
       <PageTitle title="Punto de venta" />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
-        <section aria-label="Productos">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <section aria-label="Productos" className={units > 0 ? "max-lg:pb-16" : ""}>
           <div className="grid gap-2 sm:grid-cols-[1fr_12rem]">
             <label className="relative">
               <span className="sr-only">Buscar producto</span>
@@ -102,77 +172,22 @@ export function PointOfSale() {
           {visible.length === 0 && <p className="py-10 text-center text-muted">Ningún producto coincide con la búsqueda.</p>}
         </section>
 
-        <section id="ticket" aria-label="Venta actual" className="panel scroll-mt-20 p-4 lg:sticky lg:top-6">
+        <section aria-label="Venta actual" className="panel p-4 max-lg:hidden lg:sticky lg:top-6">
           <h2 className="font-semibold">Venta actual</h2>
-          {ticket.length === 0 ? (
-            <p className="py-8 text-sm text-muted">Toca un producto para agregarlo.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line">
-              {ticket.map(({ product, quantity }) => (
-                <li key={product.id} className="py-3">
-                  <div className="flex justify-between gap-3 text-sm">
-                    <span>{product.name}</span>
-                    <span className="font-semibold tabular-nums">{formatMoney(product.price * quantity)}</span>
-                  </div>
-                  <div className="-ml-3 mt-1 flex items-center">
-                    <button type="button" className="btn-icon" aria-label={`Quitar una pieza de ${product.name}`} onClick={() => change(product, -1)}>
-                      <Minus className="size-4" aria-hidden />
-                    </button>
-                    <span className="w-6 text-center text-sm font-semibold tabular-nums">{quantity}</span>
-                    <button type="button" className="btn-icon disabled:opacity-35" disabled={quantity >= product.stock} aria-label={`Agregar una pieza de ${product.name}`} onClick={() => change(product, 1)}>
-                      <Plus className="size-4" aria-hidden />
-                    </button>
-                    <button type="button" className="btn-icon ml-auto text-muted" aria-label={`Eliminar ${product.name} de la venta`} onClick={() => change(product, -quantity)}>
-                      <Trash2 className="size-4" aria-hidden />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <fieldset className="mt-2 border-t border-line pt-4">
-            <legend className="sr-only">Forma de pago</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-md bg-surface p-1">
-              {paymentMethods.map((method) => (
-                <label key={method} className="flex min-h-10 items-center justify-center rounded text-xs has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
-                  <input type="radio" name="payment" className="sr-only" checked={payment === method} onChange={() => setPayment(method)} />
-                  {paymentLabels[method]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          {payment === "cash" && ticket.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 items-end gap-3 text-sm">
-              <label>
-                <span className="mb-1 block text-muted">Recibido (Q)</span>
-                <input type="number" inputMode="decimal" min="0" step="0.01" value={received} onChange={(e) => setReceived(e.target.value)} className="field" />
-              </label>
-              <p className="pb-2 text-right">
-                <span className="block text-muted">{received && receivedMoney < total ? "Falta" : "Cambio"}</span>
-                <span className="text-lg font-semibold tabular-nums">
-                  {received ? formatMoney(Math.abs(receivedMoney - total)) : "Q0"}
-                </span>
-              </p>
-            </div>
-          )}
-          <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-            <span>Total</span>
-            <span className="text-2xl font-semibold tabular-nums">{formatMoney(total)}</span>
-          </div>
-          <div className="mt-4 space-y-3">
-            <ErrorText>{error}</ErrorText>
-            <button type="button" className="btn-gold w-full" disabled={ticket.length === 0} onClick={charge}>
-              Cobrar {total > 0 && formatMoney(total)}
-            </button>
-          </div>
+          {renderTicket("payment")}
         </section>
       </div>
 
       {units > 0 && (
-        <a href="#ticket" className="btn-gold fixed inset-x-4 bottom-20 z-10 mb-[env(safe-area-inset-bottom)] justify-between lg:hidden">
+        <button type="button" onClick={() => setTicketOpen(true)} className="btn-gold fixed inset-x-4 min-h-13 shadow-lg bottom-20 z-10 mb-[env(safe-area-inset-bottom)] justify-between lg:hidden">
           <span>Ver venta, {pieces(units)}</span>
           <span className="tabular-nums">{formatMoney(total)}</span>
-        </a>
+        </button>
+      )}
+      {ticketOpen && (
+        <Modal title="Venta actual" onClose={() => setTicketOpen(false)}>
+          {renderTicket("payment-sheet")}
+        </Modal>
       )}
 
       {completed && (

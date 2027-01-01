@@ -3,8 +3,8 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import type { Category } from "@/modules/catalog/domain/category";
-import type { Finish, Product } from "@/modules/catalog/domain/product";
-import { finishLabels, normalizeText, pieces } from "@/ui/shared/labels";
+import type { Product } from "@/modules/catalog/domain/product";
+import { normalizeText, pieces } from "@/ui/shared/labels";
 import { useLiveQuery } from "@/ui/shared/use-live-query";
 import { ProductCard } from "./product-card";
 
@@ -20,14 +20,12 @@ export function CatalogBrowser({
   const products = useLiveQuery((app) => app.catalog.listStorefront(), initialProducts);
   const categories = useLiveQuery((app) => app.catalog.listCategories(), initialCategories);
   const [categoryId, setCategoryId] = useState("");
-  const [finish, setFinish] = useState<Finish | "">("");
   const [order, setOrder] = useState<Order>("featured");
   const [search, setSearch] = useState("");
 
   const term = normalizeText(search.trim());
   const results = products
     .filter((product) => !categoryId || product.categoryId === categoryId)
-    .filter((product) => !finish || product.finish === finish)
     .filter((product) => normalizeText(`${product.name} ${product.code}`).includes(term))
     .sort((a, b) => {
       if (order === "price_asc") return a.price - b.price;
@@ -37,7 +35,6 @@ export function CatalogBrowser({
 
   const clear = () => {
     setCategoryId("");
-    setFinish("");
     setSearch("");
   };
 
@@ -80,11 +77,11 @@ export function CatalogBrowser({
         </ul>
       </section>
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
+      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-24">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <h2 className="font-display text-3xl sm:text-4xl">Catálogo</h2>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <label className="relative col-span-2 sm:w-64">
+          <div className="grid gap-2 sm:flex">
+            <label className="relative sm:w-64">
               <span className="sr-only">Buscar producto</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
               <input
@@ -95,16 +92,6 @@ export function CatalogBrowser({
                 className="field pl-9"
               />
             </label>
-            <select
-              aria-label="Acabado"
-              value={finish}
-              onChange={(event) => setFinish(event.target.value as Finish | "")}
-              className="field sm:w-auto"
-            >
-              <option value="">Todo acabado</option>
-              <option value="gold">{finishLabels.gold}</option>
-              <option value="silver">{finishLabels.silver}</option>
-            </select>
             <select
               aria-label="Ordenar"
               value={order}
@@ -118,14 +105,14 @@ export function CatalogBrowser({
           </div>
         </div>
 
-        <div className="-mx-4 mt-6 flex gap-6 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
+        <div className="-mx-4 mt-6 flex gap-6 overflow-x-auto overscroll-x-contain border-b [scrollbar-width:none] border-line px-4 sm:mx-0 sm:px-0">
           {[{ id: "", name: "Todo" }, ...categories].map((category) => (
             <button
               key={category.id}
               type="button"
               aria-pressed={categoryId === category.id}
               onClick={() => setCategoryId(category.id)}
-              className="min-h-11 shrink-0 border-b-2 border-transparent text-muted hover:text-ink aria-pressed:border-gold aria-pressed:font-semibold aria-pressed:text-ink"
+              className="min-h-11 min-w-11 shrink-0 border-b-2 border-transparent text-muted hover:text-ink aria-pressed:border-gold aria-pressed:font-semibold aria-pressed:text-ink"
             >
               {category.name}
             </button>
@@ -137,7 +124,7 @@ export function CatalogBrowser({
         </p>
 
         {results.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             {results.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

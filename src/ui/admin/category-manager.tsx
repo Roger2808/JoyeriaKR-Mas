@@ -31,7 +31,9 @@ export function CategoryManager() {
       <form onSubmit={add} className="flex gap-2">
         <input aria-label="Nombre de la categoría" className="field" placeholder="Ej. Relojes" value={name} onChange={(e) => setName(e.target.value)} />
         <button type="submit" className="btn-gold shrink-0">
-          Agregar categoría
+          <span>
+            Agregar<span className="max-sm:hidden"> categoría</span>
+          </span>
         </button>
       </form>
       <div className="mt-3">
@@ -51,7 +53,7 @@ export function CategoryManager() {
                 </form>
               ) : (
                 <>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 break-words">
                     <p className="font-medium">{category.name}</p>
                     <p className="text-sm text-muted">
                       {count} {count === 1 ? "producto" : "productos"}
