@@ -44,11 +44,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15rem_1fr]">
-      <aside className="on-black sticky top-0 z-20 bg-black text-white lg:flex lg:h-dvh lg:flex-col">
-        <div className="flex h-16 items-center justify-between px-4 lg:h-auto lg:flex-col lg:items-start lg:px-6 lg:pb-8 lg:pt-7">
+      <aside className="on-black bg-black sticky top-0 z-20 pt-[env(safe-area-inset-top)] text-white lg:flex lg:h-dvh lg:flex-col">
+        <div className="gutter flex h-14 items-center justify-between lg:h-auto lg:flex-col lg:items-start lg:px-6 lg:pb-8 lg:pt-7">
           <Link href={routes.admin} className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark.png" alt="KR" className="h-12 w-auto lg:h-20" />
+            <img src="/logo-mark.png" alt="KR" className="h-10 w-auto lg:h-20" />
             <span className="font-display text-gold lg:hidden">Panel</span>
           </Link>
           <Link href={routes.home} className="inline-flex min-h-11 items-center gap-2 text-sm text-white/75 hover:text-white lg:hidden">
@@ -61,7 +61,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={pathname === href || pathname === path ? "page" : undefined}
-              className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-white/75 hover:text-white aria-[current=page]:bg-gold aria-[current=page]:font-semibold aria-[current=page]:text-black"
+              className="flex min-h-11 items-center gap-3 press rounded-full px-4 text-sm text-white/75 hover:text-white aria-[current=page]:bg-gold aria-[current=page]:font-semibold aria-[current=page]:text-black"
             >
               <Icon className="size-4.5" aria-hidden /> {label}
             </Link>
@@ -79,7 +79,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+      <main className="gutter min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 lg:px-10 lg:pb-16 lg:pt-10">
         <div className="mx-auto max-w-6xl">{isClient ? children : null}</div>
         <div className="mt-10 border-t border-line pt-4 text-center text-xs leading-relaxed text-muted lg:hidden">
           <p>Demostración. Los cambios se guardan solo en este navegador.</p>
@@ -88,7 +88,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </main>
-      <nav aria-label="Panel" className="on-black fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 bg-black pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-white lg:hidden">
+      <nav aria-label="Panel" className="on-black bg-black fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-white/10 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-white lg:hidden">
         {items
           .filter((item) => !item.desktopOnly)
           .map(({ href, path, label, short, icon: Icon }) => (
@@ -96,9 +96,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={pathname === href || pathname === path ? "page" : undefined}
-              className="flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] text-white/75 min-[360px]:text-xs aria-[current=page]:font-semibold aria-[current=page]:text-gold"
+              className="press group flex h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] text-white/75 min-[360px]:text-xs aria-[current=page]:font-semibold aria-[current=page]:text-gold"
             >
-              <Icon className="size-5" aria-hidden /> {short ?? label}
+              <span className="grid h-7 w-12 place-items-center rounded-full group-aria-[current=page]:bg-gold group-aria-[current=page]:text-black">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              {short ?? label}
             </Link>
           ))}
       </nav>
@@ -110,7 +113,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 export function PageTitle({ title, wide = false, children }: { title: string; wide?: boolean; children?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
+      <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h1>
       {children && <div className={`flex gap-2 ${wide ? "max-sm:w-full max-sm:*:flex-1" : ""}`}>{children}</div>}
     </div>
   );

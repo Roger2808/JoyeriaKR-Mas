@@ -7,6 +7,7 @@ import type { DepletedDisplay, Product } from "@/modules/catalog/domain/product"
 import { saleTotal, type PaymentMethod, type Sale } from "@/modules/sales/domain/sale";
 import { formatMoney, fromQuetzales } from "@/shared/domain/money";
 import { depletedLabels, normalizeText, paymentLabels, pieces } from "@/ui/shared/labels";
+import { CategoryPills } from "@/ui/shared/category-pills";
 import { Modal } from "@/ui/shared/modal";
 import { ProductImage } from "@/ui/shared/product-image";
 import { useLiveQuery } from "@/ui/shared/use-live-query";
@@ -89,9 +90,9 @@ export function PointOfSale() {
       )}
       <fieldset className="mt-2 border-t border-line pt-4">
         <legend className="sr-only">Forma de pago</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-md bg-surface p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1">
           {paymentMethods.map((method) => (
-            <label key={method} className="flex min-h-11 items-center justify-center rounded text-xs has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
+            <label key={method} className="flex min-h-11 items-center justify-center rounded-full text-xs has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
               <input type="radio" name={radioName} className="sr-only" checked={payment === method} onChange={() => setPayment(method)} />
               {paymentLabels[method]}
             </label>
@@ -130,33 +131,34 @@ export function PointOfSale() {
       <PageTitle title="Punto de venta" />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section aria-label="Productos" className={units > 0 ? "max-lg:pb-16" : ""}>
-          <div className="grid gap-2 sm:grid-cols-[1fr_12rem]">
-            <label className="relative">
+          <div>
+            <label className="relative block">
               <span className="sr-only">Buscar producto</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código" className="field pl-9" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código" className="field pl-10" />
             </label>
-            <select aria-label="Categoría" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="field">
-              <option value="">Todas las categorías</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
+            <CategoryPills categories={categories} value={categoryId} onChange={setCategoryId} className="-mx-4 mt-3 px-4 sm:mx-0 sm:px-0" />
           </div>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {visible.map((product) => {
-              const left = product.stock - (quantities[product.id] ?? 0);
+              const chosen = quantities[product.id] ?? 0;
+              const left = product.stock - chosen;
               return (
                 <li key={product.id}>
                   <button
                     type="button"
                     disabled={left <= 0}
                     onClick={() => change(product, 1)}
-                    className="panel flex h-full w-full flex-col overflow-hidden text-left transition-colors hover:border-gold-ink disabled:opacity-50"
+                    className={`press panel relative flex h-full w-full flex-col overflow-hidden text-left hover:border-gold-ink ${
+                      chosen > 0 ? "border-gold ring-1 ring-gold" : "disabled:opacity-50"
+                    }`}
                   >
-                    <ProductImage src={product.images[0]} alt="" className="aspect-[4/3] w-full" />
+                    <ProductImage src={product.images[0]} alt="" className="aspect-square w-full" />
+                    {chosen > 0 && (
+                      <span className="absolute right-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-gold px-2 text-sm font-semibold tabular-nums text-black">
+                        {chosen}
+                      </span>
+                    )}
                     <span className="flex flex-1 flex-col p-3">
                       <span className="text-sm leading-snug">{product.name}</span>
                       <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
@@ -226,7 +228,7 @@ function SaleCompleted({ sale, depleted, onClose }: { sale: Sale; depleted: Prod
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {options.map((option) => (
-              <label key={option} className="flex min-h-12 items-center justify-center rounded-md border border-control px-3 py-2 text-center text-sm has-checked:border-solid has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
+              <label key={option} className="flex min-h-12 items-center justify-center rounded-xl border border-control px-3 py-2 text-center text-sm has-checked:border-solid has-checked:bg-solid has-checked:font-semibold has-checked:text-on-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-ink">
                 <input
                   type="radio"
                   name={`depleted-${product.id}`}

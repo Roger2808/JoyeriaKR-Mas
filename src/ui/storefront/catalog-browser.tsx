@@ -6,6 +6,8 @@ import type { Category } from "@/modules/catalog/domain/category";
 import type { Product } from "@/modules/catalog/domain/product";
 import { normalizeText, pieces } from "@/ui/shared/labels";
 import { useLiveQuery } from "@/ui/shared/use-live-query";
+import { ProductImage } from "@/ui/shared/product-image";
+import { CategoryPills } from "@/ui/shared/category-pills";
 import { ProductCard } from "./product-card";
 
 type Order = "featured" | "price_asc" | "price_desc";
@@ -43,33 +45,32 @@ export function CatalogBrowser({
     document.getElementById("catalogo")?.scrollIntoView();
   };
 
+  // The pills follow the shopper down the page; a new filter starts from its first result.
+  const chooseFromPills = (id: string) => {
+    setCategoryId(id);
+    const list = document.getElementById("resultados");
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView();
+  };
+
   return (
     <>
-      <section aria-label="Categorías" className="mx-auto max-w-7xl px-4 sm:px-6">
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section aria-label="Categorías" className="mx-auto max-w-7xl pt-10 sm:pt-16">
+        <ul className="gutter flex snap-x snap-mandatory scroll-px-4 gap-3 sm:scroll-px-6 overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:gap-5 lg:grid lg:grid-cols-4">
           {categories
             .filter((category) => products.some((product) => product.categoryId === category.id))
             .slice(0, 4)
             .map((category) => {
               const inCategory = products.filter((product) => product.categoryId === category.id);
-              // Prefer a studio-lit photo so the white label stays readable.
+              // Studio-lit photos sit better side by side than the hand-held ones.
               const cover = inCategory.find((product) => !product.featured) ?? inCategory[0];
               return (
-                <li key={category.id}>
-                  <button
-                    type="button"
-                    onClick={() => chooseFromShowcase(category.id)}
-                    className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-black text-left"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cover.images[0]}
-                      alt=""
-                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent px-4 pb-3 pt-12 font-display text-xl text-white sm:text-2xl">
-                      {category.name}
+                <li key={category.id} className="w-[42vw] max-w-64 shrink-0 snap-start lg:w-auto lg:max-w-none">
+                  <button type="button" onClick={() => chooseFromShowcase(category.id)} className="press group block w-full text-left">
+                    <span className="block overflow-hidden rounded-2xl">
+                      <ProductImage src={cover.images[0]} alt="" className="zoom aspect-[3/4] w-full" />
                     </span>
+                    <span className="display mt-3 block text-xl sm:text-2xl">{category.name}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{pieces(inCategory.length)}</span>
                   </button>
                 </li>
               );
@@ -77,26 +78,27 @@ export function CatalogBrowser({
         </ul>
       </section>
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-24">
+      <section id="catalogo" className="mx-auto max-w-7xl gutter pb-16 pt-14 sm:pb-24 sm:pt-24">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="font-display text-3xl sm:text-4xl">Catálogo</h2>
-          <div className="grid gap-2 sm:flex">
+          <h2 className="display text-4xl sm:text-5xl">Catálogo</h2>
+          <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
             <label className="relative sm:w-64">
               <span className="sr-only">Buscar producto</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por nombre o código"
-                className="field pl-9"
+                placeholder="Nombre o código"
+                enterKeyHint="search"
+                className="field pl-10"
               />
             </label>
             <select
               aria-label="Ordenar"
               value={order}
               onChange={(event) => setOrder(event.target.value as Order)}
-              className="field sm:w-auto"
+              className="field w-auto"
             >
               <option value="featured">Destacados</option>
               <option value="price_asc">Menor precio</option>
@@ -105,26 +107,16 @@ export function CatalogBrowser({
           </div>
         </div>
 
-        <div className="-mx-4 mt-6 flex gap-6 overflow-x-auto overscroll-x-contain border-b [scrollbar-width:none] border-line px-4 sm:mx-0 sm:px-0">
-          {[{ id: "", name: "Todo" }, ...categories].map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              aria-pressed={categoryId === category.id}
-              onClick={() => setCategoryId(category.id)}
-              className="min-h-11 min-w-11 shrink-0 border-b-2 border-transparent text-muted hover:text-ink aria-pressed:border-gold aria-pressed:font-semibold aria-pressed:text-ink"
-            >
-              {category.name}
-            </button>
-          ))}
+        <div className="bar-page sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 -mx-4 mt-4 sm:-mx-6">
+          <CategoryPills categories={categories} value={categoryId} onChange={chooseFromPills} className="px-4 py-3 sm:px-6" />
         </div>
 
-        <p className="mt-4 text-sm text-muted" role="status">
+        <p id="resultados" className="mt-3 scroll-mt-36 text-sm text-muted" role="status">
           {pieces(results.length)}
         </p>
 
         {results.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4">
             {results.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

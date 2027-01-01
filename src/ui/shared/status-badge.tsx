@@ -12,7 +12,7 @@ const styles: Record<StorefrontStatus, string> = {
 export function StatusBadge({ status }: { status: StorefrontStatus }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-sm px-2 py-1 text-xs font-semibold ${styles[status]}`}
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status]}`}
     >
       {statusLabels[status]}
     </span>

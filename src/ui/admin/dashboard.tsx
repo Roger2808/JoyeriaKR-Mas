@@ -11,7 +11,6 @@ import { StatusBadge } from "@/ui/shared/status-badge";
 import { useLiveQuery } from "@/ui/shared/use-live-query";
 import { PageTitle } from "./admin-shell";
 import { ResultsChart } from "./results-chart";
-import { Stat } from "./stat";
 
 export function Dashboard() {
   const data = useLiveQuery(async (app) => {
@@ -33,16 +32,22 @@ export function Dashboard() {
           Registrar venta
         </Link>
       </PageTitle>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Ingresos" value={data.report.revenue} note="Últimos 30 días" />
-        <Stat label="Ganancia neta" value={data.report.netProfit} note="Últimos 30 días" />
-        <Stat label="Ventas" value={String(data.report.saleCount)} note="Últimos 30 días" />
-        <Stat
-          label="Piezas en existencia"
-          value={String(data.products.reduce((total, p) => total + p.stock, 0))}
-          note={`${data.products.length} productos`}
-        />
-      </div>
+      <section aria-label="Últimos 30 días" className="panel-night p-5 sm:p-7">
+        <p className="text-sm text-white/75">Ganancia neta, últimos 30 días</p>
+        <p className="mt-1 text-5xl font-semibold tracking-[-0.03em] text-gold tabular-nums sm:text-6xl">{formatMoney(data.report.netProfit)}</p>
+        <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-white/15 pt-4">
+          {[
+            ["Ingresos", formatMoney(data.report.revenue)],
+            ["Ventas", data.report.saleCount],
+            ["En existencia", pieces(data.products.reduce((total, p) => total + p.stock, 0))],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-white/75 sm:text-sm">{label}</dt>
+              <dd className="mt-0.5 font-semibold tabular-nums sm:text-xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <div className="mt-6">
         <ResultsChart results={data.months} />
       </div>

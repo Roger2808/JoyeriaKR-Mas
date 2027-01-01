@@ -7,6 +7,7 @@ import { getClient } from "@/composition/client";
 import { profitMargin, storefrontStatus, unitProfit, type Product } from "@/modules/catalog/domain/product";
 import { formatMoney } from "@/shared/domain/money";
 import { normalizeText, pieces } from "@/ui/shared/labels";
+import { CategoryPills } from "@/ui/shared/category-pills";
 import { Modal } from "@/ui/shared/modal";
 import { ProductImage } from "@/ui/shared/product-image";
 import { routes } from "@/ui/shared/site";
@@ -38,23 +39,19 @@ export function ProductManager() {
           Categorías
         </Link>
         <button type="button" className="btn-gold whitespace-nowrap" onClick={() => setEditing("new")}>
-          <Plus className="size-4" aria-hidden /> Agregar producto
+          <Plus className="size-4" aria-hidden />
+          <span>
+            Agregar<span className="max-[359px]:hidden"> producto</span>
+          </span>
         </button>
       </PageTitle>
-      <div className="grid gap-2 sm:grid-cols-[1fr_14rem]">
-        <label className="relative">
+      <div>
+        <label className="relative block">
           <span className="sr-only">Buscar producto</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código" className="field pl-9" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código" className="field pl-10" />
         </label>
-        <select aria-label="Categoría" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="field">
-          <option value="">Todas las categorías</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+        <CategoryPills categories={categories} value={categoryId} onChange={setCategoryId} className="-mx-4 mt-3 px-4 sm:mx-0 sm:px-0" />
       </div>
       <ErrorText>{error}</ErrorText>
 

@@ -46,7 +46,7 @@ export function FinanceBoard() {
   return (
     <>
       <PageTitle title="Finanzas" wide>
-        <select aria-label="Periodo" value={days} onChange={(e) => setDays(Number(e.target.value))} className="field min-w-0 sm:w-auto">
+        <select aria-label="Periodo" value={days} onChange={(e) => setDays(Number(e.target.value))} className="field min-w-0 max-sm:px-3 sm:w-auto">
           {periods.map((period) => (
             <option key={period.days} value={period.days}>
               {period.label}
@@ -62,18 +62,15 @@ export function FinanceBoard() {
       </PageTitle>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_1fr]">
-        <section className="panel p-5">
-          <h2 className="font-semibold">Resultado del periodo</h2>
-          <dl className="mt-3 text-sm">
+        <section className="panel-night p-5 sm:p-6">
+          <h2 className="text-sm text-white/75">Ganancia neta</h2>
+          <p className="mt-1 text-5xl font-semibold tracking-[-0.03em] text-gold tabular-nums">{formatMoney(report.netProfit)}</p>
+          <dl className="mt-5 border-t border-white/15 pt-3 text-sm">
             <Row label="Ingresos por ventas" value={formatMoney(report.revenue)} />
             <Row label="Costo de lo vendido" value={formatMoney(-report.costOfSales)} />
             <Row label="Ganancia bruta" value={formatMoney(report.grossProfit)} strong />
             <Row label="Gastos" value={formatMoney(-report.expenses)} />
           </dl>
-          <div className="mt-3 border-t-2 border-gold pt-4">
-            <p className="text-sm text-muted">Ganancia neta</p>
-            <p className="text-3xl font-semibold">{formatMoney(report.netProfit)}</p>
-          </div>
         </section>
         <ResultsChart results={data.months} />
       </div>
@@ -117,8 +114,8 @@ export function FinanceBoard() {
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t border-line font-semibold" : ""}`}>
-      <dt className={strong ? "" : "text-muted"}>{label}</dt>
+    <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t border-white/15 font-semibold" : ""}`}>
+      <dt className={strong ? "" : "text-white/75"}>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>
   );

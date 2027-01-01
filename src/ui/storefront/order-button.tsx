@@ -16,9 +16,11 @@ export function OrderButton({ product, compact = false }: { product: Product; co
     () => window.location.origin,
     () => siteUrl,
   );
-  const size = compact ? "w-full px-2" : "w-full min-h-13 text-base sm:w-auto sm:px-8";
+  const size = compact ? "size-11 min-h-0 shrink-0 px-0" : "w-full min-h-13 text-base sm:w-auto sm:px-8";
 
   if (!isOrderable(product)) {
+    // The card already shows a badge with the status.
+    if (compact) return null;
     return (
       <span className={`btn border border-line text-muted ${size}`}>
         {statusLabels[storefrontStatus(product)]}
@@ -40,16 +42,10 @@ export function OrderButton({ product, compact = false }: { product: Product; co
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Pedir ${product.name} por WhatsApp`}
-      className={`btn-solid ${size}`}
+      className={`${compact ? "btn-solid" : "btn-gold"} ${size}`}
     >
-      <WhatsAppIcon className={compact ? "size-4 max-[359px]:hidden" : "size-5"} />
-      {compact ? (
-        <span>
-          Pedir<span className="max-sm:hidden"> por WhatsApp</span>
-        </span>
-      ) : (
-        "Pedir por WhatsApp"
-      )}
+      <WhatsAppIcon className="size-5" />
+      {!compact && "Pedir por WhatsApp"}
     </a>
   );
 }
